@@ -8,6 +8,7 @@
 Jede Seite ist als schema.org/Recipe (JSON-LD) ausgezeichnet und hat den
 Bring!-Import-Button. Aufruf aus dem Repo-Wurzelverzeichnis:  python3 tools/build.py
 """
+import hashlib
 import html
 import json
 import pathlib
@@ -42,7 +43,10 @@ def bring_block(url, base, req):
 
 
 def seite(rel, titel, untertitel, zutaten, portionen, zurueck="../../index.html"):
-    url = BASE_URL + rel
+    # Bring! merkt sich Importe pro Adresse. Eine Versionsnummer aus dem Inhalt sorgt dafür,
+    # dass geänderte Listen neu eingelesen werden (sonst "kein gültiges Format" aus altem Stand).
+    v = hashlib.sha1(json.dumps([titel, list(zutaten)], ensure_ascii=False).encode()).hexdigest()[:8]
+    url = BASE_URL + rel + "?v=" + v
     bild = BASE_URL + "assets/liste.png"
     items = "\n".join(
         f'<li><label><input type="checkbox"> {esc(z)}</label></li>' for z in zutaten)
