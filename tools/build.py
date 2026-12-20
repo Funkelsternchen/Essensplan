@@ -5,7 +5,7 @@
   daten/rezepte/<name>.json         ->  rezepte/<name>.html
   dazu index.html mit Links auf alles.
 
-Jede Seite ist als schema.org/Recipe (Microdata) ausgezeichnet und hat den
+Jede Seite ist als schema.org/Recipe (JSON-LD) ausgezeichnet und hat den
 Bring!-Import-Button. Aufruf aus dem Repo-Wurzelverzeichnis:  python3 tools/build.py
 """
 import html
@@ -51,29 +51,37 @@ def seite(rel, titel, untertitel, zutaten, portionen, zurueck="../../index.html"
     url = BASE_URL + rel
     bild = BASE_URL + "assets/liste.png"
     items = "\n".join(
-        f'<li><label><input type="checkbox"> <span itemprop="recipeIngredient ingredients">{esc(z)}</span></label></li>'
-        for z in zutaten)
+        f'<li><label><input type="checkbox"> {esc(z)}</label></li>' for z in zutaten)
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Recipe",
+        "name": titel,
+        "description": untertitel,
+        "image": [bild],
+        "author": {"@type": "Person", "name": "Essensplan"},
+        "recipeYield": str(portionen),
+        "recipeIngredient": list(zutaten),
+        "recipeInstructions": [{"@type": "HowToStep", "text": "Zutaten einkaufen und nach Rezept zubereiten."}],
+    }
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
 <title>{esc(titel)}</title>
+<meta name="description" content="{esc(untertitel)}">
+<meta property="og:image" content="{esc(bild)}">
+<script type="application/ld+json">{ld_json}</script>
 <style>{CSS}</style>
 <script async src="https://platform.getbring.com/widgets/import.js"></script>
 </head><body>
-<div itemscope itemtype="http://schema.org/Recipe">
-<header><h1 itemprop="name">{esc(titel)}</h1><p>{esc(untertitel)}</p></header>
+<header><h1>{esc(titel)}</h1><p>{esc(untertitel)}</p></header>
 <main>
-<meta itemprop="image" content="{esc(bild)}">
-<meta itemprop="author" content="Essensplan">
-<meta itemprop="recipeYield" content="{portionen}">
-<meta itemprop="description" content="{esc(untertitel)}">
 {bring_block(url, portionen, portionen)}
 <ul>
 {items}
 </ul>
 <p><a href="{zurueck}">← Alle Listen</a></p>
-</main></div>
+</main>
 </body></html>
 """
 
