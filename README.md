@@ -13,7 +13,8 @@ Bring!-Import-Button (Bring! Web-to-App-Integration). Auf dem Handy die Seite ö
    {"titel": "Wir – Lidl", "fuer": "Wir", "markt": "Lidl",
     "zeitraum": "28.12.–3.1.", "zutaten": ["500 g Hackfleisch gemischt", "1 Netz Zwiebeln"]}
    ```
-   Zutaten im Format „Menge Einheit Artikel“, ohne Preise.
+   Zutaten im Format „Menge Einheit Artikel“. Nur echte Angebotspreise in Klammern dahinter,
+   z. B. „600 g Hähnchenbrustfilet (Angebot 4,99 €)“. Bring! zeigt sie dann unter dem Artikel an.
 2. `python3 tools/build.py` ausführen (erzeugt `listen/…` und `index.html`).
 3. Committen und auf `main` pushen.
 
