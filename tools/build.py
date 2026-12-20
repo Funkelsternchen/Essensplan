@@ -34,17 +34,11 @@ def esc(s):
 
 
 def bring_block(url, base, req):
+    # Wie bei funktionierenden Rezeptseiten (z. B. gaumenfreundin.de): schlichter Deeplink-Button.
     deeplink = ("https://api.getbring.com/rest/bringrecipes/deeplink?"
                 + urllib.parse.urlencode({"url": url, "source": "web",
                                           "baseQuantity": base, "requestedQuantity": req}))
-    return f"""<div class="bring">
-<div data-bring-import="{esc(url)}" data-bring-language="de" data-bring-theme="light"
-     data-bring-base-quantity="{base}" data-bring-requested-quantity="{req}" style="display:none">
-  <a href="https://www.getbring.com">Bring! Einkaufsliste App f&uuml;r iPhone und Android</a>
-</div>
-<noscript><a class="fallback" href="{esc(deeplink)}">In Bring! übernehmen</a></noscript>
-</div>
-<p><small>Kein Button zu sehen? <a href="{esc(deeplink)}">Direkt in Bring! übernehmen</a></small></p>"""
+    return f'''<div class="bring"><a class="fallback" href="{esc(deeplink)}">Zur Bring!-App hinzufügen</a></div>'''
 
 
 def seite(rel, titel, untertitel, zutaten, portionen, zurueck="../../index.html"):
@@ -59,7 +53,7 @@ def seite(rel, titel, untertitel, zutaten, portionen, zurueck="../../index.html"
         "description": untertitel,
         "image": [bild],
         "author": {"@type": "Person", "name": "Essensplan"},
-        "recipeYield": str(portionen),
+        "recipeYield": str(max(portionen, 1)),
         "recipeIngredient": list(zutaten),
         "recipeInstructions": [{"@type": "HowToStep", "text": "Zutaten einkaufen und nach Rezept zubereiten."}],
     }
@@ -72,7 +66,6 @@ def seite(rel, titel, untertitel, zutaten, portionen, zurueck="../../index.html"
 <meta property="og:image" content="{esc(bild)}">
 <script type="application/ld+json">{ld_json}</script>
 <style>{CSS}</style>
-<script async src="https://platform.getbring.com/widgets/import.js"></script>
 </head><body>
 <header><h1>{esc(titel)}</h1><p>{esc(untertitel)}</p></header>
 <main>
@@ -96,8 +89,8 @@ def main():
         unter = " · ".join(x for x in [d.get("markt"), d.get("zeitraum")] if x)
         out = ROOT / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        # Einkaufslisten: Menge 1 = keine Umrechnung in Bring!
-        out.write_text(seite(rel, "Einkauf " + d["titel"], unter, d["zutaten"], 1), encoding="utf-8")
+        # Einkaufslisten: Menge 0 = keine Umrechnung in Bring! (wie Referenzseite)
+        out.write_text(seite(rel, "Einkauf " + d["titel"], unter, d["zutaten"], 0), encoding="utf-8")
         eintraege["listen"].setdefault(woche, []).append((d["titel"], rel))
 
     for f in sorted((DATEN / "rezepte").glob("*.json")):
