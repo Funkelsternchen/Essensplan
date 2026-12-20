@@ -13,7 +13,7 @@ import json
 import pathlib
 import urllib.parse
 
-BASE_URL = "https://funkelsternchen.github.io/essensplan/"
+BASE_URL = "https://funkelsternchen.github.io/Essensplan/"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATEN = ROOT / "daten"
 

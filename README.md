@@ -1,6 +1,6 @@
 # Essensplan – Einkaufslisten für Bring!
 
-Statische Seiten für GitHub Pages: https://funkelsternchen.github.io/essensplan/
+Statische Seiten für GitHub Pages: https://funkelsternchen.github.io/Essensplan/
 
 Jede Liste und jedes Rezept ist als schema.org/Recipe ausgezeichnet und hat den
 Bring!-Import-Button (Bring! Web-to-App-Integration). Auf dem Handy die Seite öffnen,
